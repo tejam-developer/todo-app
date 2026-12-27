@@ -50,6 +50,16 @@ export default function HomePage() {
     await refresh(error)
   }
 
+    async function editTodo(todo: Todo) {
+    const newTitle = window.prompt('Edit todo', todo.title)?.trim()
+    if (!newTitle) return
+    const { error } = await supabase
+      .from('todos')
+      .update({ title: newTitle })
+      .eq('id', todo.id)
+    await refresh(error)
+  }
+
   async function deleteTodo(id: number) {
     const { error } = await supabase.from('todos').delete().eq('id', id)
     await refresh(error)
@@ -87,6 +97,7 @@ export default function HomePage() {
             <span className={`flex-1 ${todo.is_complete ? 'line-through opacity-50' : ''}`}>
               {todo.title}
             </span>
+            <button className="text-blue-600" onClick={() => editTodo(todo)}>Edit</button>
             <button className="text-red-600" onClick={() => deleteTodo(todo.id)}>Delete</button>
           </li>
         ))}
