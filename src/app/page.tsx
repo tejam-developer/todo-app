@@ -11,6 +11,7 @@ export default function HomePage() {
   const [todos, setTodos] = useState<Todo[]>([])
   const [title, setTitle] = useState('')
   const [message, setMessage] = useState('')
+  const [filter, setFilter] = useState<'all' | 'active' | 'completed'>('all')
 
   async function loadTodos() {
     const { data, error } = await supabase
@@ -69,6 +70,11 @@ export default function HomePage() {
     await supabase.auth.signOut()
     router.push('/login')
   }
+  const visibleTodos = todos.filter((todo) => {
+    if (filter === 'active') return !todo.is_complete
+    if (filter === 'completed') return todo.is_complete
+    return true
+  })
 
   return (
     <main className="mx-auto mt-10 flex max-w-md flex-col gap-4 p-4">
@@ -90,8 +96,20 @@ export default function HomePage() {
 
       {message && <p className="text-red-600">{message}</p>}
 
+      <div className="flex gap-2">
+        {(['all', 'active', 'completed'] as const).map((f) => (
+          <button
+            key={f}
+            className={`rounded border px-3 py-1 capitalize ${filter === f ? 'bg-blue-600 text-white' : ''}`}
+            onClick={() => setFilter(f)}
+          >
+            {f}
+          </button>
+        ))}
+      </div>
+
       <ul className="flex flex-col gap-2">
-        {todos.map((todo) => (
+        {visibleTodos.map((todo) => (
           <li key={todo.id} className="flex items-center gap-2 rounded border p-2">
             <input type="checkbox" checked={todo.is_complete} onChange={() => toggleTodo(todo)} />
             <span className={`flex-1 ${todo.is_complete ? 'line-through opacity-50' : ''}`}>
